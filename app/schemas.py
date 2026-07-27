@@ -1,0 +1,65 @@
+from pydantic import BaseModel, EmailStr
+from datetime import datetime
+from typing import Optional, Literal
+
+
+
+# We define the structure of our data
+class PostBase(BaseModel):
+    title: str
+    content: str
+    published: bool = True
+
+
+
+class PostCreate(PostBase):
+    pass
+
+# Response model for user
+class UserOut(BaseModel):
+    id: int
+    email: EmailStr
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+# Response model for post creation
+class Post(PostBase):
+    id: int
+    created_at: datetime
+    owner_id: int
+    owner: UserOut
+
+    model_config = {"from_attributes": True} # this line converts the output from sqlalchemy type to pydantic
+
+
+class PostOut(BaseModel):
+    Post: Post
+    votes: int
+
+    model_config ={"from_attributes":True}
+
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+#schema for data embedded into the token
+class TokenData(BaseModel):
+    id: Optional[int] = None
+
+
+class Vote(BaseModel):
+    post_id: int
+    dir: Literal[0, 1]
